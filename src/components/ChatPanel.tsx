@@ -8,6 +8,7 @@ import {
   GraduationCap,
   MessageSquare,
   Paperclip,
+  ImagePlus,
   FileText,
   Download,
   X,
@@ -54,6 +55,7 @@ export function ChatPanel({
   const [refreshing, setRefreshing] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const lastCountRef = useRef<number>(initialMessages.length);
 
@@ -127,6 +129,7 @@ export function ChatPanel({
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
+      if (imageInputRef.current) imageInputRef.current.value = "";
     }
   }
 
@@ -391,8 +394,8 @@ export function ChatPanel({
             />
             <label
               htmlFor="chat-attachment-input"
-              title="Attach image or file"
-              aria-label="Attach image or file"
+              title="Attach file"
+              aria-label="Attach file"
               className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 ${
                 uploading ? "pointer-events-none opacity-60" : ""
               }`}
@@ -402,6 +405,25 @@ export function ChatPanel({
               ) : (
                 <Paperclip className="h-4 w-4" />
               )}
+            </label>
+
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              onChange={handleFileSelect}
+              className="hidden"
+              id="chat-image-input"
+            />
+            <label
+              htmlFor="chat-image-input"
+              title="Send a picture"
+              aria-label="Send a picture"
+              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 ${
+                uploading ? "pointer-events-none opacity-60" : ""
+              }`}
+            >
+              <ImagePlus className="h-4 w-4" />
             </label>
 
             <input
