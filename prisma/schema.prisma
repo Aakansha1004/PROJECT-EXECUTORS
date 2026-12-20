@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Note: Using String fields for role/status/theme/projectType keeps the schema
+// portable across PostgreSQL (Vercel / Neon / Supabase) and SQLite.
+// Valid values are enforced with Zod and TypeScript constants in src/lib/constants.ts.
+
+model User {
+  id              String           @id @default(cuid())
+  name            String
+  email           String           @unique
+  passwordHash    String
+  role            String           @default("STUDENT") // "STUDENT" | "ADMIN"
+  createdAt       DateTime         @default(now())
+  projectRequests ProjectRequest[]
+  messages        Message[]
+}
+
+model ProjectRequest {
+  id                  String    @id @default(cuid())
+  studentId           String
+  student             User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  topic               String
+  theme               String    // Science | Commerce | Arts | Business Studies | Computer Science | Other
+  projectType         String    // Research | PPT | Model | File/Report | Other
+  deadline            DateTime
+  budgetRange         String
+  estimatedPrice      Int?      // Optional; pricing is discussed directly with Admin via chat
+  finalPrice          Int?
+  couponCode          String?
+  specialRequirements String?
+  status              String    @default("NEW") // "NEW" | "CONFIRMED" | "IN_PROGRESS" | "DELIVERED"
+  deliveryFileUrl     String?
+  deliveryFileName    String?
+  feedbackRating      Int?
+  feedbackComment     String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  messages            Message[]
+
+  @@index([studentId])
+  @@index([status])
+}
+
+model Message {
+  id               String         @id @default(cuid())
+  projectRequestId String
+  projectRequest   ProjectRequest @relation(fields: [projectRequestId], references: [id], onDelete: Cascade)
+  senderId         String
+  sender           User           @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content          String
+  createdAt        DateTime       @default(now())
+
+  @@index([projectRequestId])
+}
+
+model Coupon {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  discountPercent Int
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
