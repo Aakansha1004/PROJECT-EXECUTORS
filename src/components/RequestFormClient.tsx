@@ -29,7 +29,7 @@ export function RequestFormClient() {
   const [theme, setTheme] = useState<string>("Science");
   const [projectType, setProjectType] = useState<string>("PPT");
   const [deadline, setDeadline] = useState<string>(() => toDateInputValue(6));
-  const [budgetRange, setBudgetRange] = useState<string>(BUDGET_RANGES[1]);
+  const [budgetRange, setBudgetRange] = useState<string>(BUDGET_RANGES[0]);
   const [specialRequirements, setSpecialRequirements] = useState("");
 
   const [couponInput, setCouponInput] = useState("");

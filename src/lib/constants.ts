@@ -29,6 +29,7 @@ export const PROJECT_TYPES = [
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
 export const BUDGET_RANGES = [
+  "₹100–₹500",
   "₹500–₹800",
   "₹800–₹1,500",
   "₹1,500–₹3,000",

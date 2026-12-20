@@ -12,6 +12,9 @@ export interface MessageDTO {
   projectRequestId: string;
   senderId: string;
   content: string;
+  attachmentUrl: string | null;
+  attachmentName: string | null;
+  attachmentType: string | null;
   createdAt: string;
   sender: {
     id: string;

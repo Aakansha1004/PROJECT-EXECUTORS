@@ -88,6 +88,9 @@ export default async function RequestDetailPage({
     projectRequestId: m.projectRequestId,
     senderId: m.senderId,
     content: m.content,
+    attachmentUrl: m.attachmentUrl,
+    attachmentName: m.attachmentName,
+    attachmentType: m.attachmentType,
     createdAt: m.createdAt.toISOString(),
     sender: {
       id: m.sender.id,

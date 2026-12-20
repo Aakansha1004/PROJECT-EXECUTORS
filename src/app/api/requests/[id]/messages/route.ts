@@ -3,13 +3,44 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
-const messageSchema = z.object({
-  content: z
-    .string()
-    .trim()
-    .min(1, "Message cannot be empty")
-    .max(2000, "Message is too long (max 2,000 characters)"),
-});
+function isSafeAttachmentUrl(url: string): boolean {
+  if (url.startsWith("/uploads/")) return true;
+  if (
+    url.startsWith("data:image/") ||
+    url.startsWith("data:application/pdf") ||
+    url.startsWith("data:application/msword") ||
+    url.startsWith("data:application/vnd.") ||
+    url.startsWith("data:application/zip") ||
+    url.startsWith("data:application/x-rar") ||
+    url.startsWith("data:text/plain") ||
+    url.startsWith("data:text/csv") ||
+    url.startsWith("data:application/octet-stream")
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+const messageSchema = z
+  .object({
+    content: z.string().trim().max(2000, "Message is too long (max 2,000 characters)").optional().default(""),
+    attachmentUrl: z
+      .string()
+      .max(3_200_000, "Attachment is too large")
+      .refine(isSafeAttachmentUrl, "Unsupported attachment URL")
+      .nullable()
+      .optional(),
+    attachmentName: z.string().trim().max(220).nullable().optional(),
+    attachmentType: z.string().trim().max(120).nullable().optional(),
+  })
+  .refine((data) => data.content.length > 0 || Boolean(data.attachmentUrl), {
+    message: "Type a message or attach a file before sending.",
+  });
 
 async function ensureAccess(projectRequestId: string, userId: string, role: string) {
   const projectRequest = await prisma.projectRequest.findUnique({
@@ -93,6 +124,9 @@ export async function POST(
         projectRequestId: id,
         senderId: session.userId,
         content: parsed.data.content,
+        attachmentUrl: parsed.data.attachmentUrl || null,
+        attachmentName: parsed.data.attachmentName || null,
+        attachmentType: parsed.data.attachmentType || null,
       },
       include: {
         sender: { select: { id: true, name: true, role: true } },

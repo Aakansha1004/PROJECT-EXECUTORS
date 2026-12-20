@@ -55,6 +55,9 @@ model Message {
   senderId         String
   sender           User           @relation(fields: [senderId], references: [id], onDelete: Cascade)
   content          String
+  attachmentUrl    String?
+  attachmentName   String?
+  attachmentType   String?
   createdAt        DateTime       @default(now())
 
   @@index([projectRequestId])
